@@ -34,32 +34,52 @@
     {
       "platform": "GitHub",
       "url": "https://github.com/yusufhnf",
-      "icon": "Github"
+      "icon": "github"
     },
     {
       "platform": "LinkedIn",
-      "url": "https://linkedin.com/in/yusufhnf",
-      "icon": "Linkedin"
-    },
-    {
-      "platform": "Twitter",
-      "url": "https://twitter.com/yusufhnf",
-      "icon": "Twitter"
-    },
-    {
-      "platform": "Medium",
-      "url": "https://medium.com/@yusufhnf",
-      "icon": "BookOpen"
-    },
-    {
-      "platform": "TikTok",
-      "url": "https://tiktok.com/@meetucup",
-      "icon": "Music"
+      "url": "https://www.linkedin.com/in/yusufhnf",
+      "icon": "linkedin"
     },
     {
       "platform": "Instagram",
       "url": "https://instagram.com/yusufhnf",
-      "icon": "Instagram"
+      "icon": "instagram"
+    },
+    {
+      "platform": "TikTok",
+      "url": "https://tiktok.com/@meetucup",
+      "icon": "tiktok"
+    },
+    {
+      "platform": "X",
+      "url": "https://x.com/yusufhnf",
+      "icon": "x"
+    },
+    {
+      "platform": "Threads",
+      "url": "https://www.threads.com/@yusufhnf",
+      "icon": "threads"
+    },
+    {
+      "platform": "Facebook",
+      "url": "https://www.facebook.com/meetucup",
+      "icon": "facebook"
+    },
+    {
+      "platform": "Telegram",
+      "url": "https://t.me/yusufhnf",
+      "icon": "telegram"
+    },
+    {
+      "platform": "Medium",
+      "url": "https://medium.com/@yusufhnf",
+      "icon": "medium"
+    },
+    {
+      "platform": "Google Play",
+      "url": "https://play.google.com/store/apps/dev?id=7826308737062205739",
+      "icon": "googleplay"
     }
   ],
   "skills": {

@@ -1,0 +1,109 @@
+import { useEffect, useRef, useState } from 'react';
+import { Moon, Sun } from 'lucide-react';
+import { useNow } from './hooks';
+
+export interface MenuItem {
+  label: string;
+  onSelect: () => void;
+  disabled?: boolean;
+}
+
+export interface Menu {
+  id: string;
+  label: string;
+  logo?: boolean;
+  /** `null` draws a separator. */
+  items: (MenuItem | null)[];
+}
+
+interface Props {
+  appName: string;
+  menus: Menu[];
+  dark: boolean;
+  onToggleTheme: () => void;
+}
+
+const MenuBar = ({ appName, menus, dark, onToggleTheme }: Props) => {
+  const now = useNow(1000);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!openId) return;
+    const onDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpenId(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpenId(null);
+      ref.current?.querySelector<HTMLElement>(`[data-menu="${openId}"]`)?.focus();
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [openId]);
+
+  return (
+    <header className="os-menubar">
+      <div className="os-menus" ref={ref}>
+        {menus.map((menu, i) => (
+          <div key={menu.id} className="os-menu">
+            <button
+              type="button"
+              data-menu={menu.id}
+              aria-label={menu.label}
+              aria-expanded={openId === menu.id}
+              onClick={() => setOpenId(openId === menu.id ? null : menu.id)}
+              onPointerEnter={() => openId && setOpenId(menu.id)}
+            >
+              {menu.logo ? <span className="os-logo">m<b>u</b></span> : menu.label}
+            </button>
+            {i === 0 && <strong className="os-appname">{appName}</strong>}
+            {openId === menu.id && (
+              <ul className="os-menu-pop">
+                {menu.items.map((item, k) =>
+                  item ? (
+                    <li key={item.label}>
+                      <button
+                        type="button"
+                        disabled={item.disabled}
+                        onClick={() => {
+                          setOpenId(null);
+                          item.onSelect();
+                        }}
+                      >
+                        {item.label}
+                      </button>
+                    </li>
+                  ) : (
+                    <li key={`sep-${k}`} role="separator" />
+                  ),
+                )}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="os-status">
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={dark ? 'Switch to light appearance' : 'Switch to dark appearance'}
+        >
+          {dark ? <Sun size={15} /> : <Moon size={15} />}
+        </button>
+        <time dateTime={now.toISOString()}>
+          <span className="os-date">
+            {now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+          </span>
+          {now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+        </time>
+      </div>
+    </header>
+  );
+};
+
+export default MenuBar;
