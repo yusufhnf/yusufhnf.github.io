@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { conditionsOf, createScene } from './landscape';
+import { createRoom } from './room';
 import type { Weather } from './hooks';
 import type { Phase } from './prayer';
 
@@ -8,7 +9,17 @@ const FRAME_MS = 1000 / 30;
 /** Enough for a sharp picture without redrawing a full Retina screen. */
 const MAX_PIXELS = 2_600_000;
 
-const SceneCanvas = ({ phase, code, wind }: { phase: Phase; code: number; wind: number }) => {
+/** Shared by all scenes, so clouds and screens carry on when one replaces another. */
+const began = performance.now();
+
+interface SceneProps {
+  phase: Phase;
+  orbit: number;
+  code: number;
+  wind: number;
+}
+
+const SceneCanvas = ({ phase, orbit, code, wind }: SceneProps) => {
   const ref = useRef<HTMLCanvasElement>(null);
   const calm = useReducedMotion() ?? false;
 
@@ -24,17 +35,26 @@ const SceneCanvas = ({ phase, code, wind }: { phase: Phase; code: number; wind: 
       const scale = Math.min(devicePixelRatio, Math.sqrt(MAX_PIXELS / (w * h)));
       canvas.width = Math.round(w * scale);
       canvas.height = Math.round(h * scale);
-      const scene = createScene(canvas, phase, conditionsOf(code, wind), calm);
-      scene.draw(0);
-      if (calm) return;
+      const out = canvas.getContext('2d')!;
+      const sky = conditionsOf(code, wind);
+      const room = createRoom(out, canvas.width, canvas.height, scale, phase, sky);
+      const view = createScene(out, canvas.width, room.viewHeight, phase, orbit, sky, calm);
+      const draw = (t: number) => {
+        view.draw(t);
+        room.draw(t);
+      };
+      if (calm) {
+        draw(0);
+        return;
+      }
+      draw((performance.now() - began) / 1000);
       // Browsers pause this by themselves while the tab is hidden.
-      const began = performance.now();
-      let last = began;
+      let last = performance.now();
       const loop = (now: number) => {
         frame = requestAnimationFrame(loop);
         if (now - last < FRAME_MS - 4) return;
         last = now;
-        scene.draw((now - began) / 1000);
+        draw((now - began) / 1000);
       };
       frame = requestAnimationFrame(loop);
     };
@@ -50,13 +70,13 @@ const SceneCanvas = ({ phase, code, wind }: { phase: Phase; code: number; wind: 
       clearTimeout(resizing);
       window.removeEventListener('resize', onResize);
     };
-  }, [phase, code, wind, calm]);
+  }, [phase, orbit, code, wind, calm]);
 
   return <canvas ref={ref} />;
 };
 
-/** Landscape showing the time of day and weather at the visitor's place. */
-const LiveWallpaper = ({ phase, weather }: { phase: Phase; weather: Weather | null }) => {
+/** A developer's desk by a window that shows the time of day and weather at the visitor's place. */
+const LiveWallpaper = ({ phase, orbit, weather }: { phase: Phase; orbit: number; weather: Weather | null }) => {
   // Keep the last known sky while a new place is loading.
   const [shown, setShown] = useState(weather);
   if (weather && weather !== shown) setShown(weather);
@@ -64,10 +84,12 @@ const LiveWallpaper = ({ phase, weather }: { phase: Phase; weather: Weather | nu
   const code = shown?.code ?? 1;
   // Coarse steps, so small wind changes do not restart the scene.
   const wind = Math.round((shown?.wind ?? 6) / 10) * 10;
-  const scene = `${phase}-${code}-${wind}`;
+  // The sun and moon move about every quarter of an hour.
+  const step = Math.round(orbit * 48) / 48;
+  const scene = `${phase}-${step}-${code}-${wind}`;
 
   return (
-    <div className="os-wallpaper os-live" data-phase={phase} data-code={code} aria-hidden="true">
+    <div className="os-wallpaper os-live" data-phase={phase} data-code={code} data-orbit={step.toFixed(2)} aria-hidden="true">
       <AnimatePresence initial={false}>
         <motion.div
           key={scene}
@@ -76,7 +98,7 @@ const LiveWallpaper = ({ phase, weather }: { phase: Phase; weather: Weather | nu
           exit={{ opacity: 0.999 }}
           transition={{ duration: 1.8 }}
         >
-          <SceneCanvas phase={phase} code={code} wind={wind} />
+          <SceneCanvas phase={phase} orbit={step} code={code} wind={wind} />
         </motion.div>
       </AnimatePresence>
     </div>

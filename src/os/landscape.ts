@@ -25,10 +25,10 @@ export const conditionsOf = (code: number, windKmh: number): Conditions => {
   return { ...base, clouds: 1, rain: code === 95 ? 0.8 : 1, storm: true };
 };
 
-type Rgb = [number, number, number];
-const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
-const mix = (a: Rgb, b: Rgb, t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t)) as Rgb;
-const css = (c: Rgb, alpha = 1) => `rgba(${c.join(',')},${alpha})`;
+export type Rgb = [number, number, number];
+export const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
+export const mix = (a: Rgb, b: Rgb, t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t)) as Rgb;
+export const css = (c: Rgb, alpha = 1) => `rgba(${c.join(',')},${alpha})`;
 
 interface Palette {
   sky: [string, string, string];
@@ -38,7 +38,8 @@ interface Palette {
   /** What the scene fades towards under heavy cloud. */
   grey: string;
   light: string;
-  orb: { x: number; y: number; r: number };
+  /** Size of the sun or moon. */
+  orb: number;
 }
 
 const PALETTES: Record<Phase, Palette> = {
@@ -49,7 +50,7 @@ const PALETTES: Record<Phase, Palette> = {
     cloud: ['#ffe0d0', '#b48bab'],
     grey: '#85818f',
     light: '#ffe2b4',
-    orb: { x: 0.56, y: 0.5, r: 0.045 },
+    orb: 0.045,
   },
   day: {
     sky: ['#2a7dcf', '#7dbfee', '#dff2fb'],
@@ -58,7 +59,7 @@ const PALETTES: Record<Phase, Palette> = {
     cloud: ['#ffffff', '#bccfe0'],
     grey: '#8a97a3',
     light: '#fff7d6',
-    orb: { x: 0.47, y: 0.17, r: 0.04 },
+    orb: 0.04,
   },
   dusk: {
     sky: ['#1f275b', '#a04c79', '#ffa768'],
@@ -67,7 +68,7 @@ const PALETTES: Record<Phase, Palette> = {
     cloud: ['#ffbb95', '#7c4c7a'],
     grey: '#57536a',
     light: '#ffc583',
-    orb: { x: 0.56, y: 0.52, r: 0.05 },
+    orb: 0.05,
   },
   night: {
     sky: ['#040a1c', '#0f2149', '#2d4a7b'],
@@ -76,12 +77,12 @@ const PALETTES: Record<Phase, Palette> = {
     cloud: ['#5a7099', '#1f2e4e'],
     grey: '#1b2433',
     light: '#e6edff',
-    orb: { x: 0.47, y: 0.18, r: 0.034 },
+    orb: 0.034,
   },
 };
 
 /** Seeded, so the landscape is the same on every visit. */
-const seeded = (seed: number) => () => {
+export const seeded = (seed: number) => () => {
   seed = (seed * 16807) % 2147483647;
   return (seed - 1) / 2147483646;
 };
@@ -98,7 +99,7 @@ const ridge = (seed: number) => {
   return (x: number) => at(x) * 0.55 + at(x * 2.1 + 9) * 0.27 + at(x * 4.7 + 31) * 0.13 + at(x * 11 + 77) * 0.05;
 };
 
-const layer = (w: number, h: number) => {
+export const layer = (w: number, h: number) => {
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(w));
   canvas.height = Math.max(1, Math.round(h));
@@ -121,7 +122,7 @@ const pine = (ctx: CanvasRenderingContext2D, x: number, y: number, h: number, le
   ctx.fill();
 };
 
-const softBlob = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: Rgb, alpha: number) => {
+export const softBlob = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: Rgb, alpha: number) => {
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, css(color, alpha));
   g.addColorStop(0.55, css(color, alpha * 0.62));
@@ -159,10 +160,7 @@ export interface Scene {
   draw: (t: number) => void;
 }
 
-export const createScene = (canvas: HTMLCanvasElement, phase: Phase, sky: Conditions, calm: boolean): Scene => {
-  const W = canvas.width;
-  const H = canvas.height;
-  const out = canvas.getContext('2d')!;
+export const createScene = (out: CanvasRenderingContext2D, W: number, H: number, phase: Phase, orbit: number, sky: Conditions, calm: boolean): Scene => {
   const p = PALETTES[phase];
   const random = seeded(4711);
   // Sizes follow the shorter side so phones and wide screens both look right.
@@ -176,7 +174,12 @@ export const createScene = (canvas: HTMLCanvasElement, phase: Phase, sky: Condit
   const white: Rgb = phase === 'night' ? [120, 140, 178] : phase === 'day' ? [240, 246, 250] : [206, 200, 222];
   const frost = (c: Rgb, amount: number) => mix(c, white, sky.snow > 0 ? amount * (0.55 + sky.snow * 0.35) : 0);
 
-  const orb = { x: p.orb.x * W, y: p.orb.y * H, r: Math.max(18, p.orb.r * 900 * unit) };
+  // Rises beside the volcano, peaks at midday and sets on the right.
+  const orb = {
+    x: (0.56 + 0.32 * orbit) * W,
+    y: (0.55 - 0.39 * Math.sin(Math.PI * orbit)) * H,
+    r: Math.max(18, p.orb * 900 * unit),
+  };
   const visible = Math.max(0, 1 - Math.max(sky.clouds - 0.45, 0) * 2.6 - sky.fog * 0.5);
   const light = rgb(p.light);
 
@@ -278,7 +281,7 @@ export const createScene = (canvas: HTMLCanvasElement, phase: Phase, sky: Condit
     }
 
     // Cabin on the shore, lamps on whenever it is dim outside.
-    const k = { x: W * 0.64, w: 46 * unit, h: 22 * unit };
+    const k = { x: W * 0.7, w: 46 * unit, h: 22 * unit };
     const wall = tone('#5b3a2c', 0.6);
     const dim = phase !== 'day' || gloom > 0.45;
     ctx.fillStyle = css(phase === 'night' ? mix(wall, [8, 12, 26], 0.6) : wall);
@@ -302,7 +305,7 @@ export const createScene = (canvas: HTMLCanvasElement, phase: Phase, sky: Condit
     ctx.fillStyle = mist;
     ctx.fillRect(0, shore - 90 * unit, W, 90 * unit);
   }
-  const chimney = { x: W * 0.64 + 46 * unit * 0.7 + 3 * unit, y: shore - 43 * unit };
+  const chimney = { x: W * 0.7 + 46 * unit * 0.7 + 3 * unit, y: shore - 43 * unit };
 
   // --- Foreground bank and its swaying pines ------------------------------
   const pineColor = css(frost(tone(p.pine, 0.4), 0.3));
