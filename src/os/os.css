@@ -94,23 +94,7 @@
 .os-crash h1 { font-size: 20px; }
 
 /* Wallpaper */
-.os-wallpaper { position: absolute; inset: 0; width: 100%; height: 100%; }
-.os-wallpaper * { transition: fill 2s, stop-color 2s, opacity 2s; }
-.os-wallpaper[data-phase='dawn'] { --s1: #36457f; --s2: #c07c94; --s3: #ffd0a1; --m1: #a27a98; --m2: #6e5a86; --m3: #40406c; --m4: #232848; --sun: #ffe3b8; --orb: 520px; --stars: 0.15; }
-.os-wallpaper[data-phase='day'] { --s1: #2f7fcb; --s2: #8cc6ea; --s3: #eaf1e4; --m1: #7ba7c4; --m2: #4d86a3; --m3: #2b647c; --m4: #174755; --sun: #fff8dc; --orb: 210px; --stars: 0; }
-.os-wallpaper[data-phase='dusk'] { --s1: #1f2a5c; --s2: #a2476a; --s3: #ff9b5c; --m1: #8a4a6b; --m2: #5a3560; --m3: #34244c; --m4: #1b1733; --sun: #ffc27a; --orb: 500px; --stars: 0.25; }
-.os-wallpaper[data-phase='night'] { --s1: #050b1f; --s2: #10224a; --s3: #2f4c7e; --m1: #223a63; --m2: #182c50; --m3: #0f1e3b; --m4: #081228; --sun: #dfe8ff; --orb: 190px; --stars: 0.85; }
-.wp-s1 { stop-color: var(--s1); }
-.wp-s2 { stop-color: var(--s2); }
-.wp-s3 { stop-color: var(--s3); }
-.wp-sun { stop-color: var(--sun); }
-.wp-disc { fill: var(--sun); }
-.wp-far { fill: var(--m1); }
-.wp-mid { fill: var(--m2); }
-.wp-near { fill: var(--m3); }
-.wp-front { fill: var(--m4); }
-.wp-stars { opacity: var(--stars); }
-.wp-orb { transform: translateY(var(--orb)); }
+.os-wallpaper { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 46% 50%; user-select: none; -webkit-user-select: none; }
 
 /* Menu bar */
 .os-menubar {
@@ -216,7 +200,7 @@
 }
 .os .os-dock-item { position: relative; flex: none; width: 52px; height: 52px; border-radius: 13px; }
 .os-appicon { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.22)); }
-.os-dot { position: absolute; bottom: -7px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #fff; }
+.os-dot { position: absolute; bottom: -7px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--fg); }
 .os-tooltip {
   position: absolute;
   bottom: calc(100% + 12px);
@@ -492,7 +476,4 @@
   .os-dock::-webkit-scrollbar { display: none; }
   .os-tooltip { display: none; }
   .os :is(input, textarea) { font-size: 16px !important; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .os-wallpaper * { transition: none; }
 }

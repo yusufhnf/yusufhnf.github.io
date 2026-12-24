@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import { WALLPAPER } from './wallpaper-source';
 
 const MIN_MS = 1800;
 const MAX_ASSET_WAIT_MS = 5000;
 
-const loadImage = (src: string) =>
+const loadImage = (source: { src: string; srcSet?: string; sizes?: string }) =>
   new Promise<void>((resolve) => {
     const img = new Image();
     img.onload = img.onerror = () => resolve();
-    img.src = src;
+    // sizes and srcset go first so the browser never starts on the fallback src.
+    if (source.sizes) img.sizes = source.sizes;
+    if (source.srcSet) img.srcset = source.srcSet;
+    img.src = source.src;
   });
 
 interface Props {
@@ -17,7 +21,7 @@ interface Props {
   onDone: () => void;
 }
 
-/** Progress tracks real work (data, fonts, avatar), paced so it never just flashes by. */
+/** Progress tracks real work (data, fonts, images), paced so it never just flashes by. */
 const BootScreen = ({ dataReady, avatarUrl, onDone }: Props) => {
   const [paced, setPaced] = useState(0);
   const [fonts, setFonts] = useState(false);
@@ -44,7 +48,7 @@ const BootScreen = ({ dataReady, avatarUrl, onDone }: Props) => {
   useEffect(() => {
     if (!dataReady) return;
     let live = true;
-    (avatarUrl ? loadImage(avatarUrl) : Promise.resolve()).then(() => live && setImages(true));
+    Promise.all([loadImage(WALLPAPER), avatarUrl && loadImage({ src: avatarUrl })]).then(() => live && setImages(true));
     return () => {
       live = false;
     };

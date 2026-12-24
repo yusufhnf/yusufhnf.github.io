@@ -51,7 +51,8 @@ const place = (id: WinId, openCount: number): Rect => {
   // Keep the widgets visible whenever the window fits beside them.
   const left = vw - WIDGET_COL - 16 >= w ? WIDGET_COL : 12;
   const shift = (openCount % 6) * 26;
-  const x = left + (vw - left - w) / 2 + shift;
+  // Home opens with the desktop, so it sits right to leave the wallpaper's cat in view.
+  const x = id === 'home' ? vw : left + (vw - left - w) / 2 + shift;
   const y = MENUBAR_H + (vh - MENUBAR_H - DOCK_SPACE - h) / 2.4 + shift;
   return {
     x: Math.max(12, Math.min(x, vw - w - 12)),

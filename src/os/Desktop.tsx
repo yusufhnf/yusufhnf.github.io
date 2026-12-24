@@ -11,7 +11,7 @@ import Wallpaper from './Wallpaper';
 import Widgets from './Widgets';
 import Window from './Window';
 import { useIsMobile, useNow, usePlace, useWeather } from './hooks';
-import { getPhase, getPrayerDay } from './prayer';
+import { getPrayerDay } from './prayer';
 import { APPS, appOf, OSContext, topWindow, winReducer } from './windows';
 import type { WinId } from './windows';
 import { AboutApp, EducationApp, ExperienceApp, HomeApp, PoliciesApp, TechStackApp } from './apps/ProfileApps';
@@ -118,7 +118,7 @@ const Workspace = ({ data, dark, onToggleTheme, onRestart }: {
 
   return (
     <OSContext.Provider value={os}>
-      <Wallpaper phase={getPhase(prayer, now)} />
+      <Wallpaper />
       <MenuBar
         appName={top ? APPS.find((a) => a.id === appOf(top.id))!.label : 'MeetUcup'}
         menus={menus}

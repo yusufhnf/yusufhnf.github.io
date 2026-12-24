@@ -11,11 +11,11 @@ A modern, responsive portfolio website built with React, TypeScript, and Tailwin
 
 ## 🌟 Key Features
 
-- **Boot Screen** - Progress bar tied to real loading (data, fonts, avatar)
+- **Boot Screen** - Progress bar tied to real loading (data, fonts, images)
 - **Dock and Windows** - Every section opens in a window you can drag, resize, minimize and zoom
 - **Finder Portfolio** - Folders by client, tags by category, search, icon and list views, preview pane
 - **Widgets** - Clock, weather and shalat times for the visitor's location
-- **Dynamic Wallpaper** - Follows dawn, day, dusk and night at the visitor's location
+- **Wallpaper** - Replace the two files in `public/wallpaper/` (2880px and 1920px wide) to change it
 - **Light and Dark Appearance** - Follows the system, with a toggle in the menu bar
 - **Fully Responsive** - Optimized for all devices from mobile to 4K displays
 - **Dynamic Content** - JSON-driven content management system
