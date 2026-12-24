@@ -6,14 +6,15 @@ import { useNow } from './hooks';
 import type { Place, Weather } from './hooks';
 import type { PrayerDay } from './prayer';
 
-const ClockWidget = () => {
+const ClockWidget = ({ place }: { place: Place }) => {
   const now = useNow(1000);
-  const s = now.getSeconds();
-  const m = now.getMinutes() + s / 60;
-  const h = (now.getHours() % 12) + m / 60;
+  const timeZone = place.timezone;
+  const [hours, minutes, s] = now.toLocaleTimeString('en-GB', { timeZone }).split(':').map(Number);
+  const m = minutes + s / 60;
+  const h = (hours % 12) + m / 60;
   return (
     <div className="os-widget os-clock">
-      <svg viewBox="0 0 100 100" role="img" aria-label={now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}>
+      <svg viewBox="0 0 100 100" role="img" aria-label={now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone })}>
         <circle cx="50" cy="50" r="49" className="clock-face" />
         {Array.from({ length: 60 }, (_, i) => (
           <line
@@ -36,6 +37,10 @@ const ClockWidget = () => {
         <line x1="50" y1="59" x2="50" y2="10" className="clock-second" transform={`rotate(${s * 6} 50 50)`} />
         <circle cx="50" cy="50" r="2" className="clock-pin" />
       </svg>
+      <p>
+        <b>{now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone })}</b>
+        <span>{place.city}</span>
+      </p>
     </div>
   );
 };
@@ -54,7 +59,7 @@ const describe = (code: number, isDay: boolean): [string, LucideIcon] => {
 };
 
 interface PlaceProps {
-  place: Place | null;
+  place: Place;
   locating: boolean;
   onLocate: () => void;
 }
@@ -65,14 +70,14 @@ const WeatherWidget = ({ place, locating, onLocate, weather, failed }: PlaceProp
   return (
     <div className="os-widget os-weather">
       <div className="os-widget-head">
-        <strong>{place?.city ?? 'Locating…'}</strong>
-        {place && place.source !== 'precise' && (
+        <strong>{place.city}</strong>
+        {place.source === 'default' && (
           <button
             type="button"
             onClick={onLocate}
             disabled={locating}
-            aria-label="Use my exact location"
-            title="Use my exact location"
+            aria-label="Use my location"
+            title="Use my location"
           >
             <LocateFixed size={15} />
           </button>
@@ -102,14 +107,7 @@ const countdown = (ms: number) => {
   return h ? `${h}h ${mins % 60}m` : `${mins}m`;
 };
 
-const PrayerWidget = ({ place, day, now }: { place: Place | null; day: PrayerDay | null; now: Date }) => {
-  if (!place || !day) {
-    return (
-      <div className="os-widget os-prayer">
-        <p className="os-widget-note">Loading shalat times…</p>
-      </div>
-    );
-  }
+const PrayerWidget = ({ place, day, now }: { place: Place; day: PrayerDay; now: Date }) => {
   const time = (d: Date) =>
     d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: place.timezone });
   return (
@@ -143,13 +141,13 @@ interface Props extends PlaceProps {
   weather: Weather | null;
   weatherFailed: boolean;
   locateError: string | null;
-  prayer: PrayerDay | null;
+  prayer: PrayerDay;
   now: Date;
 }
 
 const Widgets = ({ place, locating, onLocate, weather, weatherFailed, locateError, prayer, now }: Props) => (
   <aside className="os-widgets" aria-label="Widgets">
-    <ClockWidget />
+    <ClockWidget place={place} />
     <WeatherWidget place={place} locating={locating} onLocate={onLocate} weather={weather} failed={weatherFailed} />
     <PrayerWidget place={place} day={prayer} now={now} />
     {locateError && <p className="os-locate-error" role="status">{locateError}</p>}

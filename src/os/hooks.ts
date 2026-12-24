@@ -30,12 +30,10 @@ export interface Place {
   city: string;
   countryCode: string;
   timezone: string;
-  source: 'precise' | 'approximate' | 'default';
+  source: 'visitor' | 'default';
 }
 
-const browserTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-/** Used only when the visitor cannot be located at all. */
+/** Yusuf's home, shown until the visitor shares a location or when they decline. */
 const DEFAULT_PLACE: Place = {
   lat: -7.12,
   lon: 112.42,
@@ -55,63 +53,42 @@ const fetchJson = async (url: string) => {
   return res.json();
 };
 
-const locateByIp = async (): Promise<Place> => {
-  const geo = await fetchJson('https://get.geojs.io/v1/ip/geo.json');
-  const lat = parseFloat(geo.latitude);
-  const lon = parseFloat(geo.longitude);
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) throw new Error('No coordinates');
-  return {
-    lat: round(lat),
-    lon: round(lon),
-    city: geo.city || geo.region || geo.country || 'Your area',
-    countryCode: geo.country_code || '',
-    timezone: geo.timezone || browserTimezone(),
-    source: 'approximate',
-  };
-};
-
-const locateByBrowser = async (): Promise<Place> => {
+/** Triggers the browser's permission prompt when the visitor has not decided yet. */
+const locateVisitor = async (): Promise<Place> => {
   const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
     if (!navigator.geolocation) return reject(new Error('Geolocation unsupported'));
     navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10000, maximumAge: 600000 });
   });
   const lat = round(pos.coords.latitude);
   const lon = round(pos.coords.longitude);
-  const named = await fetchJson(
-    `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`,
-  ).catch(() => ({}));
+  const [named, zone] = await Promise.all([
+    fetchJson(
+      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`,
+    ).catch(() => ({})),
+    fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=auto`).catch(() => ({})),
+  ]);
   return {
     lat,
     lon,
     city: named.city || named.locality || named.principalSubdivision || 'Current location',
     countryCode: named.countryCode || '',
-    timezone: browserTimezone(),
-    source: 'precise',
+    timezone: zone.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+    source: 'visitor',
   };
 };
 
-/**
- * Starts from an approximate IP location so widgets fill in without a
- * permission prompt; the visitor can then opt in to their exact location.
- */
+/** Asks for the visitor's location once the desktop opens; `locate` lets them retry. */
 export const usePlace = () => {
-  const [place, setPlace] = useState<Place | null>(null);
+  const [place, setPlace] = useState(DEFAULT_PLACE);
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
-    (async () => {
-      const permission = await navigator.permissions
-        ?.query({ name: 'geolocation' })
-        .then((p) => p.state)
-        .catch(() => 'prompt');
-      const found = await (permission === 'granted' ? locateByBrowser().catch(locateByIp) : locateByIp()).catch(
-        () => DEFAULT_PLACE,
-      );
-      // A precise fix the visitor asked for meanwhile wins over this one.
-      if (live) setPlace((current) => current ?? found);
-    })();
+    locateVisitor().then(
+      (found) => live && setPlace(found),
+      () => {}, // Declined or unavailable: stay on the default place.
+    );
     return () => {
       live = false;
     };
@@ -121,7 +98,7 @@ export const usePlace = () => {
     setLocating(true);
     setError(null);
     try {
-      setPlace(await locateByBrowser());
+      setPlace(await locateVisitor());
     } catch {
       setError('Location unavailable. Allow it in your browser settings.');
     } finally {
@@ -141,14 +118,11 @@ export interface Weather {
   isDay: boolean;
 }
 
-export const useWeather = (place: Place | null) => {
+export const useWeather = ({ lat, lon }: Place) => {
   const [weather, setWeather] = useState<Weather | null>(null);
   const [failed, setFailed] = useState(false);
-  const lat = place?.lat;
-  const lon = place?.lon;
 
   useEffect(() => {
-    if (lat === undefined || lon === undefined) return;
     let live = true;
     const load = async () => {
       try {

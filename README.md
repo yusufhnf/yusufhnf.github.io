@@ -83,10 +83,11 @@ All are free, need no API key, and are called from the visitor's browser:
 
 | Service | Used for |
 | --- | --- |
-| geojs.io | Approximate location from the IP address |
-| bigdatacloud.net | City name, after the visitor shares their exact location |
-| open-meteo.com | Weather |
+| bigdatacloud.net | City name, after the visitor shares their location |
+| open-meteo.com | Weather and time zone |
 | rss2json.com | Medium articles |
+
+The browser asks for location when the desktop opens. If the visitor declines, the widgets and menu bar clock show Lamongan (`DEFAULT_PLACE` in `src/os/hooks.ts`).
 
 Coordinates are rounded to about 1 km before they are sent. Shalat times are calculated in the browser with `adhan`.
 
