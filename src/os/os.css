@@ -86,6 +86,7 @@
   color: #9a9aa0;
   font-size: 12px;
 }
+.os-boot img { border-radius: 25px; }
 .os-boot-bar { width: 200px; height: 5px; margin: 44px 0 10px; border-radius: 5px; background: #333338; overflow: hidden; }
 .os-boot-bar div { height: 100%; border-radius: inherit; background: #fff; transform-origin: left; transition: transform 0.12s linear; }
 .os-boot p { height: 17px; line-height: 17px; }
@@ -117,8 +118,7 @@
 .os-menu { position: relative; }
 .os .os-menubar button[data-menu], .os .os-status button { height: 24px; padding: 0 10px; border-radius: 6px; display: inline-flex; align-items: center; }
 .os .os-menubar button[aria-expanded='true'], .os .os-status button:hover { background: rgba(255, 255, 255, 0.2); }
-.os-logo { font-weight: 800; font-size: 16px; letter-spacing: -0.06em; line-height: 1; }
-.os-logo b { color: #5cb8ff; }
+.os-logo { display: block; height: 16px; }
 .os-appname { padding: 0 10px; font-weight: 700; white-space: nowrap; }
 .os-menu-pop {
   position: absolute;

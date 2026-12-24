@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Moon, Sun } from 'lucide-react';
+import LogoMark from './LogoMark';
 import { useNow } from './hooks';
 
 export interface MenuItem {
@@ -66,7 +67,7 @@ const MenuBar = ({ appName, menus, timezone, dark, onToggleTheme }: Props) => {
               onClick={() => setOpenId(openId === menu.id ? null : menu.id)}
               onPointerEnter={() => openId && setOpenId(menu.id)}
             >
-              {menu.logo ? <span className="os-logo">m<b>u</b></span> : menu.label}
+              {menu.logo ? <LogoMark className="os-logo" viewBox="10 13 126 79" /> : menu.label}
             </button>
             {i === 0 && <strong className="os-appname">{appName}</strong>}
             {/* Menus appear at once and fade away, as on macOS. */}
