@@ -7,11 +7,16 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8.3-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-7.0.0-646CFF?logo=vite)](https://vitejs.dev/)
 
-A modern, responsive portfolio website built with React, TypeScript, and Tailwind CSS. Features stunning liquid glass morphism design, smooth animations, and a comprehensive project showcase.
+A modern, responsive portfolio website built with React, TypeScript, and Tailwind CSS. It behaves like a macOS desktop: it boots, shows widgets, and opens each section in its own window from a Dock.
 
 ## 🌟 Key Features
 
-- **Liquid Glass Morphism Design** - Modern glassmorphism UI with liquid animations
+- **Boot Screen** - Progress bar tied to real loading (data, fonts, avatar)
+- **Dock and Windows** - Every section opens in a window you can drag, resize, minimize and zoom
+- **Finder Portfolio** - Folders by client, tags by category, search, icon and list views, preview pane
+- **Widgets** - Clock, weather and shalat times for the visitor's location
+- **Dynamic Wallpaper** - Follows dawn, day, dusk and night at the visitor's location
+- **Light and Dark Appearance** - Follows the system, with a toggle in the menu bar
 - **Fully Responsive** - Optimized for all devices from mobile to 4K displays
 - **Dynamic Content** - JSON-driven content management system
 - **Project Showcase** - Interactive project gallery with detailed modals
@@ -58,18 +63,42 @@ Visit the live portfolio: [https://yusufhnf.github.io](https://yusufhnf.github.i
 
 ```
 src/
-├── components/          # Reusable UI components
-│   ├── Hero.tsx        # Landing section with animations
-│   ├── Portfolio.tsx   # Project showcase
-│   ├── ProjectModal.tsx # Detailed project view
-│   └── ...
-├── hooks/              # Custom React hooks
-│   ├── useData.ts      # Data fetching and management
-│   └── useMedium.ts    # Medium blog integration
-├── assets/             # Static assets and data
-│   └── data.json       # Portfolio content configuration
-└── App.tsx             # Main application component
+├── os/                 # The desktop
+│   ├── Desktop.tsx     # Boot, window manager wiring, menus
+│   ├── windows.ts      # App list, window state and placement
+│   ├── Window.tsx      # Drag, resize, minimize, zoom
+│   ├── Dock.tsx, MenuBar.tsx, Widgets.tsx, Wallpaper.tsx, BootScreen.tsx
+│   ├── hooks.ts        # Location and weather
+│   ├── prayer.ts       # Shalat times, method chosen by country
+│   ├── apps/           # Window contents (Finder, Contact, ...)
+│   └── os.css          # Desktop styles
+├── components/         # Standalone privacy policy pages
+├── hooks/              # useData (public/data.json), useMedium
+└── App.tsx             # Routes
 ```
+
+### External services
+
+All are free, need no API key, and are called from the visitor's browser:
+
+| Service | Used for |
+| --- | --- |
+| geojs.io | Approximate location from the IP address |
+| bigdatacloud.net | City name, after the visitor shares their exact location |
+| open-meteo.com | Weather |
+| rss2json.com | Medium articles |
+
+Coordinates are rounded to about 1 km before they are sent. Shalat times are calculated in the browser with `adhan`.
+
+### Project thumbnails
+
+Finder shows small previews from `public/thumbs/`. After adding `public/myapp.png`, create one (macOS):
+
+```bash
+sips -s format jpeg -s formatOptions 72 -Z 480 public/myapp.png --out public/thumbs/myapp.jpg
+```
+
+Without a thumbnail, Finder loads the full image.
 
 ## System Requirements
 
@@ -238,7 +267,7 @@ npm run dev -- --host
 
 ## Portfolio Content Configuration
 
-Edit `src/assets/data.json` to customize your portfolio content:
+Edit `public/data.json` to customize your portfolio content:
 
 ### Personal Information
 ```json

@@ -46,7 +46,12 @@
     <title>Let's #MeetUcup</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- First frame of the boot screen, shown until React mounts -->
+      <div style="position:fixed;inset:0;display:grid;place-items:center;background:#000">
+        <img src="/thumbs/logo.png" alt="" width="112" height="112" style="margin-bottom:76px" />
+      </div>
+    </div>
     <script type="module" src="./src/main.tsx"></script>
   </body>
 </html>

@@ -59,15 +59,22 @@ interface Education {
   achievements: string[];
 }
 
-interface Project {
+export interface Project {
   id: number;
   title: string;
   description: string;
   image: string;
   category: string;
   technologies: string[];
-  liveUrl: string;
-  githubUrl: string;
+  liveUrl?: string;
+  githubUrl?: string;
+  playStoreUrl?: string;
+  appStoreUrl?: string;
+  detailedDescription?: string;
+  completedDate?: string;
+  duration?: string;
+  features?: string[];
+  challenges?: { challenge: string; solution: string }[];
 }
 
 interface Achievement {

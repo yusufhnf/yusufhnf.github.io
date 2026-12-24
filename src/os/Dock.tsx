@@ -1,0 +1,88 @@
+import { useRef } from 'react';
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
+import type { MotionValue } from 'framer-motion';
+import AppIcon from './AppIcon';
+import type { IconId } from './AppIcon';
+import { useMediaQuery } from './hooks';
+import { APPS } from './windows';
+import type { AppId } from './windows';
+
+const SIZE = 52;
+const MAX = 80;
+const REACH = 130;
+
+interface ItemProps {
+  id: IconId;
+  label: string;
+  mouseX: MotionValue<number>;
+  magnify: boolean;
+  running?: boolean;
+  onClick: () => void;
+}
+
+const DockItem = ({ id, label, mouseX, magnify, running, onClick }: ItemProps) => {
+  const ref = useRef<HTMLButtonElement>(null);
+  const target = useTransform(mouseX, (x) => {
+    const box = ref.current?.getBoundingClientRect();
+    if (!box || !Number.isFinite(x)) return SIZE;
+    const distance = Math.min(REACH, Math.abs(x - (box.left + box.width / 2)));
+    return SIZE + (MAX - SIZE) * Math.cos((distance / REACH) * (Math.PI / 2));
+  });
+  const size = useSpring(target, { mass: 0.1, stiffness: 170, damping: 14 });
+
+  return (
+    <motion.button
+      ref={ref}
+      type="button"
+      className="os-dock-item"
+      data-dock={id}
+      aria-label={running ? `${label}, open` : label}
+      style={magnify ? { width: size, height: size } : undefined}
+      whileTap={{ filter: 'brightness(0.75)' }}
+      onClick={onClick}
+    >
+      <AppIcon id={id} />
+      <span className="os-tooltip" aria-hidden="true">{label}</span>
+      {running && <i className="os-dot" />}
+    </motion.button>
+  );
+};
+
+interface Props {
+  running: Set<AppId>;
+  onOpen: (id: AppId) => void;
+  onResume: () => void;
+}
+
+const Dock = ({ running, onOpen, onResume }: Props) => {
+  const mouseX = useMotionValue(Infinity);
+  const finePointer = useMediaQuery('(hover: hover) and (min-width: 768px)');
+  const reducedMotion = useReducedMotion();
+  const magnify = finePointer && !reducedMotion;
+
+  return (
+    <nav className="os-dock-wrap" aria-label="Dock">
+      <div
+        className="os-dock"
+        onMouseMove={(e) => mouseX.set(e.clientX)}
+        onMouseLeave={() => mouseX.set(Infinity)}
+      >
+        {APPS.map((app) => (
+          <DockItem
+            key={app.id}
+            id={app.id}
+            label={app.label}
+            mouseX={mouseX}
+            magnify={magnify}
+            running={running.has(app.id)}
+            onClick={() => onOpen(app.id)}
+          />
+        ))}
+        <span className="os-dock-sep" />
+        <DockItem id="resume" label="Résumé" mouseX={mouseX} magnify={magnify} onClick={onResume} />
+      </div>
+    </nav>
+  );
+};
+
+export default Dock;
