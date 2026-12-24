@@ -19,11 +19,12 @@ export interface Menu {
 interface Props {
   appName: string;
   menus: Menu[];
+  timezone: string;
   dark: boolean;
   onToggleTheme: () => void;
 }
 
-const MenuBar = ({ appName, menus, dark, onToggleTheme }: Props) => {
+const MenuBar = ({ appName, menus, timezone, dark, onToggleTheme }: Props) => {
   const now = useNow(1000);
   const [openId, setOpenId] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -97,9 +98,9 @@ const MenuBar = ({ appName, menus, dark, onToggleTheme }: Props) => {
         </button>
         <time dateTime={now.toISOString()}>
           <span className="os-date">
-            {now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+            {now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: timezone })}
           </span>
-          {now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+          {now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: timezone })}
         </time>
       </div>
     </header>

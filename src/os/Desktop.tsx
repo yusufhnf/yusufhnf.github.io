@@ -67,7 +67,7 @@ const Workspace = ({ data, dark, onToggleTheme, onRestart }: {
   const now = useNow(15000);
   const { place, locating, error: locateError, locate } = usePlace();
   const { weather, failed: weatherFailed } = useWeather(place);
-  const prayer = useMemo(() => (place ? getPrayerDay(place, now) : null), [place, now]);
+  const prayer = useMemo(() => getPrayerDay(place, now), [place, now]);
 
   const open = useCallback((id: WinId) => dispatch({ type: 'open', id }), []);
   const os = useMemo(() => ({ data, open }), [data, open]);
@@ -122,6 +122,7 @@ const Workspace = ({ data, dark, onToggleTheme, onRestart }: {
       <MenuBar
         appName={top ? APPS.find((a) => a.id === appOf(top.id))!.label : 'MeetUcup'}
         menus={menus}
+        timezone={place.timezone}
         dark={dark}
         onToggleTheme={onToggleTheme}
       />

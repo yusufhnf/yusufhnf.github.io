@@ -149,7 +149,11 @@
   box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.22), 0 6px 20px rgba(0, 0, 0, 0.16);
   color: #fff;
 }
-.os-clock { aspect-ratio: 1; padding: 12px; }
+.os-clock { aspect-ratio: 1; padding: 11px 12px 9px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.os-clock svg { flex: 1; min-height: 0; }
+.os-clock p { max-width: 100%; display: flex; gap: 5px; font-size: 12px; line-height: 1.3; white-space: nowrap; }
+.os-clock b { font-weight: 600; }
+.os-clock span { overflow: hidden; text-overflow: ellipsis; opacity: 0.85; }
 .clock-face { fill: #fdfdfd; }
 .clock-tick { stroke: #a5a5aa; stroke-width: 0.6; }
 .clock-hour-tick { stroke: #1d1d1f; stroke-width: 1; }
