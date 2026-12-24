@@ -5,3 +5,11 @@ export const WALLPAPER = {
   sizes: 'max(100vw, 160vh)',
   src: '/wallpaper/space-cat.jpg',
 };
+
+export type WallpaperId = 'live' | 'cat';
+
+const KEY = 'meetucup-wallpaper';
+
+export const savedWallpaper = (): WallpaperId => (localStorage.getItem(KEY) === 'cat' ? 'cat' : 'live');
+
+export const saveWallpaper = (id: WallpaperId) => localStorage.setItem(KEY, id);

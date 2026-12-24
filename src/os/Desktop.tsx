@@ -8,11 +8,13 @@ import BootScreen from './BootScreen';
 import Dock from './Dock';
 import MenuBar from './MenuBar';
 import type { Menu } from './MenuBar';
+import LiveWallpaper from './LiveWallpaper';
 import Wallpaper from './Wallpaper';
+import { saveWallpaper, savedWallpaper } from './wallpaper-source';
 import Widgets from './Widgets';
 import Window from './Window';
 import { useIsMobile, useNow, usePlace, useWeather } from './hooks';
-import { getPrayerDay } from './prayer';
+import { getPhase, getPrayerDay } from './prayer';
 import { APPS, appOf, OSContext, topWindow, winReducer } from './windows';
 import type { WinId } from './windows';
 import { AboutApp, EducationApp, ExperienceApp, HomeApp, PoliciesApp, TechStackApp } from './apps/ProfileApps';
@@ -69,6 +71,7 @@ const Workspace = ({ data, dark, onToggleTheme, onRestart }: {
   const { pathname } = useLocation();
   const [wins, dispatch] = useReducer(winReducer, []);
   const now = useNow(15000);
+  const [wallpaper, setWallpaper] = useState(savedWallpaper);
   const { place, locating, error: locateError, locate } = usePlace();
   const { weather, failed: weatherFailed } = useWeather(place);
   const prayer = useMemo(() => getPrayerDay(place, now), [place, now]);
@@ -101,6 +104,15 @@ const Workspace = ({ data, dark, onToggleTheme, onRestart }: {
         { label: 'About MeetUcup', onSelect: () => open('home') },
         { label: 'Open Résumé', onSelect: openResume },
         null,
+        {
+          label: wallpaper === 'live' ? 'Use Space Cat Wallpaper' : 'Use Live Weather Wallpaper',
+          onSelect: () => {
+            const next = wallpaper === 'live' ? 'cat' : 'live';
+            saveWallpaper(next);
+            setWallpaper(next);
+          },
+        },
+        null,
         { label: 'Privacy Policies', onSelect: () => open('policies') },
         null,
         { label: 'Restart…', onSelect: onRestart },
@@ -122,7 +134,7 @@ const Workspace = ({ data, dark, onToggleTheme, onRestart }: {
 
   return (
     <OSContext.Provider value={os}>
-      <Wallpaper />
+      {wallpaper === 'live' ? <LiveWallpaper phase={getPhase(prayer, now)} weather={weather} /> : <Wallpaper />}
       <MenuBar
         appName={top ? APPS.find((a) => a.id === appOf(top.id))!.label : 'MeetUcup'}
         menus={menus}

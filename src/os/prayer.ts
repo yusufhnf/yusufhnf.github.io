@@ -30,6 +30,7 @@ const HANAFI_ASR = ['PK', 'IN', 'BD', 'AF'];
 export interface PrayerDay {
   method: string;
   times: { name: string; at: Date }[];
+  sunrise: Date;
   next: { name: string; at: Date };
 }
 
@@ -67,5 +68,19 @@ export const getPrayerDay = (place: Place, now: Date): PrayerDay => {
     name: 'Fajr',
     at: new PrayerTimes(coords, new Date(y, m - 1, d + 1), params).fajr,
   };
-  return { method: method.name, times, next };
+  return { method: method.name, times, sunrise: today.sunrise, next };
+};
+
+export type Phase = 'dawn' | 'day' | 'dusk' | 'night';
+
+/** Time of day for the live wallpaper, from the real sun at the place. */
+export const getPhase = (day: PrayerDay, now: Date): Phase => {
+  const HOUR = 3600000;
+  const at = (name: string) => day.times.find((t) => t.name === name)!.at.getTime();
+  const t = now.getTime();
+  const sunrise = day.sunrise.getTime();
+  if (t < sunrise - HOUR || t >= at('Maghrib') + 0.75 * HOUR) return 'night';
+  if (t < sunrise + HOUR) return 'dawn';
+  if (t < at('Maghrib') - HOUR) return 'day';
+  return 'dusk';
 };
