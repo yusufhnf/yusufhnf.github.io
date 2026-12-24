@@ -4,9 +4,15 @@ import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Folder, HardDrive, I
 import type { Project } from '../../hooks/useData';
 import { useMediaQuery } from '../hooks';
 import { CATEGORY_COLOR, CATEGORY_LABEL, dateRank, splitTitle, thumbOf } from '../projects';
+import Segmented from '../Segmented';
 import { useOS } from '../windows';
 
 type Location = { kind: 'root' } | { kind: 'all' } | { kind: 'folder' | 'tag'; value: string };
+const VIEWS = [
+  { id: 'icons', label: 'Icon view', icon: <LayoutGrid size={15} /> },
+  { id: 'list', label: 'List view', icon: <List size={15} /> },
+] as const;
+
 type SortKey = 'name' | 'date' | 'kind';
 
 const nameOf = (loc: Location) => {
@@ -49,7 +55,7 @@ const FinderApp = () => {
   const touch = useMediaQuery('(hover: none), (max-width: 767px)');
   const [history, setHistory] = useState<Location[]>([{ kind: 'all' }]);
   const [cursor, setCursor] = useState(0);
-  const [view, setView] = useState<'icons' | 'list'>('icons');
+  const [view, setView] = useState<(typeof VIEWS)[number]['id']>('icons');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({ key: 'date', asc: false });
@@ -149,10 +155,7 @@ const FinderApp = () => {
             <button type="button" aria-label="Forward" disabled={cursor === history.length - 1} onClick={() => step(1)}><ChevronRight size={18} /></button>
           </div>
           <h3>{nameOf(location)}</h3>
-          <div className="segmented" role="group" aria-label="View">
-            <button type="button" aria-label="Icon view" aria-pressed={view === 'icons'} onClick={() => setView('icons')}><LayoutGrid size={15} /></button>
-            <button type="button" aria-label="List view" aria-pressed={view === 'list'} onClick={() => setView('list')}><List size={15} /></button>
-          </div>
+          <Segmented label="View" value={view} options={VIEWS} onChange={setView} />
           <label className="finder-search">
             <Search size={14} />
             <input type="search" placeholder="Search" aria-label="Search projects" value={query} onChange={(e) => setQuery(e.target.value)} />
