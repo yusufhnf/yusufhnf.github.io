@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { LogoPaths } from './LogoMark';
 import type { AppId } from './windows';
 
 export type IconId = AppId | 'resume';
@@ -7,12 +8,12 @@ const stroke = { fill: 'none', stroke: '#fff', strokeWidth: 3, strokeLinecap: 'r
 
 const ICONS: Record<IconId, { from: string; to: string; glyph: ReactNode }> = {
   home: {
-    from: '#0b2a4a',
-    to: '#041c32',
+    from: '#0B1F4B',
+    to: '#0B1F4B',
+    // The logo's own placement, scaled from its 1024 canvas to this 64 one.
     glyph: (
-      <g {...stroke} strokeWidth={5}>
-        <path d="M14 42V25M14 32c0-9 11-9 11 0v10M25 32c0-9 11-9 11 0v10" />
-        <path d="M42 24v10c0 10 11 10 11 0V24M53 24v18" stroke="#1da1f2" />
+      <g transform="scale(0.0625) translate(125.1 233.8) scale(5.3)">
+        <LogoPaths />
       </g>
     ),
   },

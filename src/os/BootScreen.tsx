@@ -68,7 +68,7 @@ const BootScreen = ({ dataReady, avatarUrl, onDone }: Props) => {
   const percent = Math.round(progress * 100);
   return (
     <motion.div className="os-boot" exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
-      <img src="/thumbs/logo.png" alt="MeetUcup" width="112" height="112" />
+      <img src="/logo.svg" alt="MeetUcup" width="112" height="112" />
       <div
         className="os-boot-bar"
         role="progressbar"
