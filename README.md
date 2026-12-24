@@ -15,7 +15,7 @@ A modern, responsive portfolio website built with React, TypeScript, and Tailwin
 - **Dock and Windows** - Every section opens in a window you can drag, resize, minimize and zoom
 - **Finder Portfolio** - Folders by client, tags by category, search, icon and list views, preview pane
 - **Widgets** - Clock, weather and shalat times for the visitor's location
-- **Live Wallpaper** - Animated landscape that follows the time of day and weather at the visitor's location; the space cat picture (`public/wallpaper/`) is one click away in the logo menu
+- **Live Wallpaper** - A mobile developer's desk in front of a big window, with an animated landscape outside that follows the clock (the sun and moon cross the sky from dawn to night) and the weather at the visitor's location; the space cat picture (`public/wallpaper/`) is one click away in the logo menu
 - **Light and Dark Appearance** - Follows the system, with a toggle in the menu bar
 - **Fully Responsive** - Optimized for all devices from mobile to 4K displays
 - **Dynamic Content** - JSON-driven content management system

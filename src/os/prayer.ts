@@ -84,3 +84,18 @@ export const getPhase = (day: PrayerDay, now: Date): Phase => {
   if (t < at('Maghrib') - HOUR) return 'day';
   return 'dusk';
 };
+
+/**
+ * How far the sun (or, at night, the moon) has travelled, from 0 at rising to
+ * 1 at setting. Slightly outside that range while it is below the horizon.
+ */
+export const getOrbit = (day: PrayerDay, now: Date, phase: Phase) => {
+  const DAY = 86400000;
+  const t = now.getTime();
+  let rise = day.sunrise.getTime();
+  let set = day.times.find((p) => p.name === 'Maghrib')!.at.getTime();
+  if (phase === 'night') [rise, set] = t < rise ? [set - DAY, rise] : [set, rise + DAY];
+  const progress = (t - rise) / (set - rise);
+  // Near the poles the sun may not rise or set at all.
+  return Number.isFinite(progress) ? progress : 0.5;
+};

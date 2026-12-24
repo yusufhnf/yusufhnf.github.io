@@ -14,7 +14,7 @@ import { saveWallpaper, savedWallpaper } from './wallpaper-source';
 import Widgets from './Widgets';
 import Window from './Window';
 import { useIsMobile, useNow, usePlace, useWeather } from './hooks';
-import { getPhase, getPrayerDay } from './prayer';
+import { getOrbit, getPhase, getPrayerDay } from './prayer';
 import { APPS, appOf, OSContext, topWindow, winReducer } from './windows';
 import type { WinId } from './windows';
 import { AboutApp, EducationApp, ExperienceApp, HomeApp, PoliciesApp, TechStackApp } from './apps/ProfileApps';
@@ -75,6 +75,7 @@ const Workspace = ({ data, dark, onToggleTheme, onRestart }: {
   const { place, locating, error: locateError, locate } = usePlace();
   const { weather, failed: weatherFailed } = useWeather(place);
   const prayer = useMemo(() => getPrayerDay(place, now), [place, now]);
+  const phase = getPhase(prayer, now);
 
   const open = useCallback((id: WinId) => dispatch({ type: 'open', id }), []);
   const os = useMemo(() => ({ data, open }), [data, open]);
@@ -134,7 +135,7 @@ const Workspace = ({ data, dark, onToggleTheme, onRestart }: {
 
   return (
     <OSContext.Provider value={os}>
-      {wallpaper === 'live' ? <LiveWallpaper phase={getPhase(prayer, now)} weather={weather} /> : <Wallpaper />}
+      {wallpaper === 'live' ? <LiveWallpaper phase={phase} orbit={getOrbit(prayer, now, phase)} weather={weather} /> : <Wallpaper />}
       <MenuBar
         appName={top ? APPS.find((a) => a.id === appOf(top.id))!.label : 'MeetUcup'}
         menus={menus}
