@@ -1,9 +1,7 @@
 import type { FormEvent } from 'react';
-import { BookOpen, Github, Instagram, Linkedin, Link, MapPin, Music, Phone, Send, Twitter } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { MapPin, Phone, Send } from 'lucide-react';
+import BrandIcon from '../BrandIcon';
 import { useOS } from '../windows';
-
-const SOCIAL_ICONS: Record<string, LucideIcon> = { Github, Linkedin, Twitter, BookOpen, Music, Instagram };
 
 const ContactApp = () => {
   const { personal, social } = useOS().data;
@@ -40,14 +38,11 @@ const ContactApp = () => {
         <a href={`tel:${personal.phone.replace(/[^\d+]/g, '')}`}><Phone size={14} /> {personal.phone}</a>
         <span><MapPin size={14} /> {personal.location}</span>
         <ul>
-          {social.map((s) => {
-            const Icon = SOCIAL_ICONS[s.icon] ?? Link;
-            return (
-              <li key={s.platform}>
-                <a href={s.url} target="_blank" rel="noopener noreferrer"><Icon size={14} /> {s.platform}</a>
-              </li>
-            );
-          })}
+          {social.map((s) => (
+            <li key={s.platform}>
+              <a href={s.url} target="_blank" rel="noopener noreferrer"><BrandIcon icon={s.icon} size={14} /> {s.platform}</a>
+            </li>
+          ))}
         </ul>
       </aside>
     </div>

@@ -18,6 +18,7 @@ import { AboutApp, EducationApp, ExperienceApp, HomeApp, PoliciesApp, TechStackA
 import FinderApp from './apps/FinderApp';
 import ProjectApp from './apps/ProjectApp';
 import MediumApp from './apps/MediumApp';
+import SocialApp from './apps/SocialApp';
 import ContactApp from './apps/ContactApp';
 import './os.css';
 
@@ -31,6 +32,7 @@ const AppContent = memo(({ id }: { id: WinId }) => {
     case 'tech-stack': return <TechStackApp />;
     case 'portfolio': return <FinderApp />;
     case 'medium': return <MediumApp />;
+    case 'social': return <SocialApp />;
     case 'contact': return <ContactApp />;
     case 'policies': return <PoliciesApp />;
   }

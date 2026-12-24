@@ -410,6 +410,19 @@
 .app-medium li a:hover strong { color: var(--accent); }
 .app-medium li img { flex: none; width: 132px; height: 88px; object-fit: cover; border-radius: 8px; }
 
+/* Social media */
+.social-head { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.social-head img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+.app-social ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.os .app-social li a { display: flex; align-items: center; gap: 12px; padding: 9px 12px 9px 9px; border-radius: 12px; background: var(--fill); color: var(--fg); }
+.os .app-social li a:hover { background: var(--select); }
+.app-social .brand { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--fg2); color: #fff; box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.25); }
+.app-social .who { flex: 1; min-width: 0; line-height: 1.35; }
+.app-social .who strong, .app-social .who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-social .who strong { font-weight: 600; }
+.app-social .who small { color: var(--fg2); font-size: 12.5px; }
+.app-social li a > svg { flex: none; color: var(--fg2); }
+
 /* Contact */
 .app-contact { height: 100%; display: flex; }
 .app-contact form { flex: 1; min-width: 0; display: flex; flex-direction: column; }

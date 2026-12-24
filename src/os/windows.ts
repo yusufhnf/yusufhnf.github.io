@@ -9,6 +9,7 @@ export const APPS = [
   { id: 'tech-stack', label: 'Tech Stack', title: 'Tech Stack', w: 640, h: 480 },
   { id: 'portfolio', label: 'Portfolio', title: 'Finder', w: 980, h: 600 },
   { id: 'medium', label: 'Medium', title: 'Medium Articles', w: 740, h: 580 },
+  { id: 'social', label: 'Social Media', title: 'Social Media', w: 600, h: 500 },
   { id: 'contact', label: 'Contact', title: 'New Message', w: 700, h: 540 },
   { id: 'policies', label: 'Privacy Policies', title: 'Privacy Policies', w: 520, h: 340 },
 ] as const;

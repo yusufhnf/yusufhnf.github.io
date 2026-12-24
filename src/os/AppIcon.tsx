@@ -80,6 +80,16 @@ const ICONS: Record<IconId, { from: string; to: string; glyph: ReactNode }> = {
       </g>
     ),
   },
+  social: {
+    from: '#ff7eb6',
+    to: '#d6306f',
+    glyph: (
+      <>
+        <path d="M17 13h30a7 7 0 0 1 7 7v18a7 7 0 0 1-7 7H33l-10 9v-9h-6a7 7 0 0 1-7-7V20a7 7 0 0 1 7-7z" fill="#fff" />
+        <path d="M32 39c-6-4-10-7.5-10-12a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 4.5-4 8-10 12z" fill="#d6306f" />
+      </>
+    ),
+  },
   contact: {
     from: '#5cc3ff',
     to: '#1470e6',
