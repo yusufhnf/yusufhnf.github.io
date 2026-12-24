@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { WALLPAPER } from './wallpaper-source';
+import { savedWallpaper, WALLPAPER } from './wallpaper-source';
 
 const MIN_MS = 1800;
 const MAX_ASSET_WAIT_MS = 5000;
@@ -48,7 +48,7 @@ const BootScreen = ({ dataReady, avatarUrl, onDone }: Props) => {
   useEffect(() => {
     if (!dataReady) return;
     let live = true;
-    Promise.all([loadImage(WALLPAPER), avatarUrl && loadImage({ src: avatarUrl })]).then(() => live && setImages(true));
+    Promise.all([savedWallpaper() === 'cat' && loadImage(WALLPAPER), avatarUrl && loadImage({ src: avatarUrl })]).then(() => live && setImages(true));
     return () => {
       live = false;
     };

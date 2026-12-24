@@ -115,6 +115,8 @@ export interface Weather {
   high: number;
   low: number;
   code: number;
+  /** km/h */
+  wind: number;
   isDay: boolean;
 }
 
@@ -128,7 +130,7 @@ export const useWeather = ({ lat, lon }: Place) => {
       try {
         const res = await fetchJson(
           `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
-            '&current=temperature_2m,apparent_temperature,weather_code,is_day' +
+            '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day' +
             '&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1',
         );
         if (!live) return;
@@ -138,6 +140,7 @@ export const useWeather = ({ lat, lon }: Place) => {
           high: res.daily.temperature_2m_max[0],
           low: res.daily.temperature_2m_min[0],
           code: res.current.weather_code,
+          wind: res.current.wind_speed_10m,
           isDay: res.current.is_day === 1,
         });
         setFailed(false);
