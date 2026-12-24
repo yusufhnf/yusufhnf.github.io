@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronRight, MapPin } from 'lucide-react';
 import { privacyPolicies } from '../../privacyPolicies';
+import Segmented from '../Segmented';
 import { useOS } from '../windows';
 
 export const HomeApp = () => {
@@ -146,21 +147,17 @@ const LEVELS: [number, string][] = [
 ];
 
 const TABS = [
-  ['frontend', 'Frontend'],
-  ['backend', 'Backend'],
-  ['tools', 'Tools & DevOps'],
+  { id: 'frontend', label: 'Frontend' },
+  { id: 'backend', label: 'Backend' },
+  { id: 'tools', label: 'Tools & DevOps' },
 ] as const;
 
 export const TechStackApp = () => {
   const { data } = useOS();
-  const [tab, setTab] = useState<(typeof TABS)[number][0]>('frontend');
+  const [tab, setTab] = useState<(typeof TABS)[number]['id']>('frontend');
   return (
     <div className="app-tech">
-      <div className="segmented" role="group" aria-label="Category">
-        {TABS.map(([id, label]) => (
-          <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>
-        ))}
-      </div>
+      <Segmented label="Category" value={tab} options={TABS} onChange={setTab} />
       <table>
         <thead>
           <tr><th>Technology</th><th>Proficiency</th><th>Level</th></tr>

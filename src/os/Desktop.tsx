@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useReducer, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { useData } from '../hooks/useData';
@@ -50,7 +51,10 @@ const useTheme = () => {
   });
   const toggle = () => {
     localStorage.setItem(THEME_KEY, dark ? 'light' : 'dark');
-    setDark(!dark);
+    // Crossfade the whole desktop between appearances where supported.
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm || !document.startViewTransition) return setDark(!dark);
+    document.startViewTransition(() => flushSync(() => setDark(!dark)));
   };
   return { dark, toggle };
 };

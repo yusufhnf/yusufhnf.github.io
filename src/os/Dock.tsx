@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
+import { useEffect, useRef } from 'react';
+import { motion, useAnimationControls, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import type { MotionValue } from 'framer-motion';
 import AppIcon from './AppIcon';
 import type { IconId } from './AppIcon';
@@ -30,6 +30,19 @@ const DockItem = ({ id, label, mouseX, magnify, running, onClick }: ItemProps) =
   });
   const size = useSpring(target, { mass: 0.1, stiffness: 170, damping: 14 });
 
+  // Bounce on launch, however the app was opened.
+  const bounce = useAnimationControls();
+  const wasRunning = useRef(running);
+  useEffect(() => {
+    if (running && !wasRunning.current) {
+      bounce.start({
+        y: [0, -26, 0, -12, 0],
+        transition: { duration: 0.75, times: [0, 0.28, 0.56, 0.78, 1], ease: ['easeOut', 'easeIn', 'easeOut', 'easeIn'] },
+      });
+    }
+    wasRunning.current = running;
+  }, [running, bounce]);
+
   return (
     <motion.button
       ref={ref}
@@ -41,7 +54,9 @@ const DockItem = ({ id, label, mouseX, magnify, running, onClick }: ItemProps) =
       whileTap={{ filter: 'brightness(0.75)' }}
       onClick={onClick}
     >
-      <AppIcon id={id} />
+      <motion.span className="os-dock-icon" animate={bounce}>
+        <AppIcon id={id} />
+      </motion.span>
       <span className="os-tooltip" aria-hidden="true">{label}</span>
       {running && <i className="os-dot" />}
     </motion.button>
@@ -61,7 +76,13 @@ const Dock = ({ running, onOpen, onResume }: Props) => {
   const magnify = finePointer && !reducedMotion;
 
   return (
-    <nav className="os-dock-wrap" aria-label="Dock">
+    <motion.nav
+      className="os-dock-wrap"
+      aria-label="Dock"
+      initial={{ y: 110 }}
+      animate={{ y: 0 }}
+      transition={{ type: 'spring', stiffness: 170, damping: 24, delay: 0.25 }}
+    >
       <div
         className="os-dock"
         onMouseMove={(e) => mouseX.set(e.clientX)}
@@ -81,7 +102,7 @@ const Dock = ({ running, onOpen, onResume }: Props) => {
         <span className="os-dock-sep" />
         <DockItem id="resume" label="Résumé" mouseX={mouseX} magnify={magnify} onClick={onResume} />
       </div>
-    </nav>
+    </motion.nav>
   );
 };
 

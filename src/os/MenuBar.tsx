@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Moon, Sun } from 'lucide-react';
 import { useNow } from './hooks';
 
@@ -48,7 +49,12 @@ const MenuBar = ({ appName, menus, timezone, dark, onToggleTheme }: Props) => {
   }, [openId]);
 
   return (
-    <header className="os-menubar">
+    <motion.header
+      className="os-menubar"
+      initial={{ y: -34 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.45, delay: 0.15, ease: [0.3, 0.9, 0.3, 1] }}
+    >
       <div className="os-menus" ref={ref}>
         {menus.map((menu, i) => (
           <div key={menu.id} className="os-menu">
@@ -63,8 +69,10 @@ const MenuBar = ({ appName, menus, timezone, dark, onToggleTheme }: Props) => {
               {menu.logo ? <span className="os-logo">m<b>u</b></span> : menu.label}
             </button>
             {i === 0 && <strong className="os-appname">{appName}</strong>}
+            {/* Menus appear at once and fade away, as on macOS. */}
+            <AnimatePresence>
             {openId === menu.id && (
-              <ul className="os-menu-pop">
+              <motion.ul className="os-menu-pop" exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
                 {menu.items.map((item, k) =>
                   item ? (
                     <li key={item.label}>
@@ -83,8 +91,9 @@ const MenuBar = ({ appName, menus, timezone, dark, onToggleTheme }: Props) => {
                     <li key={`sep-${k}`} role="separator" />
                   ),
                 )}
-              </ul>
+              </motion.ul>
             )}
+            </AnimatePresence>
           </div>
         ))}
       </div>
@@ -103,7 +112,7 @@ const MenuBar = ({ appName, menus, timezone, dark, onToggleTheme }: Props) => {
           {now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: timezone })}
         </time>
       </div>
-    </header>
+    </motion.header>
   );
 };
 
