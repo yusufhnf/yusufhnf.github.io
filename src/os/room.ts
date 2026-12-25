@@ -64,7 +64,9 @@ export interface Room {
 /** A mobile developer's desk in front of a big window. `px` is one CSS pixel. */
 export const createRoom = (out: Ctx, W: number, H: number, px: number, phase: Phase, sky: Conditions): Room => {
   const u = Math.min(H, W * 1.25) / 900;
-  const desk = Math.round(H * 0.79);
+  // Phones hold app icons above the Dock, so the desk sits lower and has no monitor.
+  const phone = W / px < 768;
+  const desk = Math.round(H * (phone ? 0.86 : 0.79));
   const middle = W / 2;
   const wide = W > 1150 * u;
   const random = seeded(2027);
@@ -97,13 +99,15 @@ export const createRoom = (out: Ctx, W: number, H: number, px: number, phase: Ph
   const bars = Array.from({ length: panes - 1 }, (_, i) => Math.round((W * (i + 1)) / panes));
 
   const monitor = { x: middle - 195 * u, y: desk - 238 * u, w: 390 * u, h: 222 * u };
-  const laptop = { x: middle - 485 * u, y: desk - 108 * u, w: 226 * u, h: 142 * u };
+  const laptop = phone
+    ? { x: middle - 125 * u, y: desk - 108 * u, w: 250 * u, h: 142 * u }
+    : { x: middle - 485 * u, y: desk - 108 * u, w: 226 * u, h: 142 * u };
   const phoneAt = wide ? [268, 342] : [226, 292];
   const phones = [
     { x: middle + phoneAt[0] * u, y: desk - 88 * u, w: 58 * u, h: 120 * u, ios: true },
     { x: middle + phoneAt[1] * u, y: desk - 80 * u, w: 54 * u, h: 114 * u, ios: false },
   ];
-  const mug = { x: middle - (wide ? 236 : 262) * u, y: desk + 14 * u };
+  const mug = { x: middle - (phone ? 186 : wide ? 236 : 262) * u, y: desk + 14 * u };
   const lamp = { x: middle + 480 * u, y: desk + 30 * u };
 
   // --- Everything that never moves: painted once --------------------------
@@ -177,40 +181,42 @@ export const createRoom = (out: Ctx, W: number, H: number, px: number, phase: Ph
       ctx.restore();
     };
 
-    // Desk mat, keyboard and mouse
-    poly(ctx, [[middle - 190 * u, desk + 52 * u], [middle + 236 * u, desk + 52 * u], [middle + 256 * u, desk + 108 * u], [middle - 210 * u, desk + 108 * u]], paint('#39404d'));
-    poly(ctx, [[middle - 142 * u, desk + 62 * u], [middle + 118 * u, desk + 62 * u], [middle + 128 * u, desk + 100 * u], [middle - 152 * u, desk + 100 * u]], paint('#d5d9df'));
-    for (let row = 0; row < 4; row++) {
-      const y = desk + (65 + row * 8.4) * u;
-      const half = 127 + row * 2.4;
-      const keys = row === 3 ? [2, 1, 1, 6, 1, 1, 2] : Array<number>(14).fill(1);
-      const total = keys.reduce((a, b) => a + b);
-      let x = middle - 12 * u - half * u;
-      for (const k of keys) {
-        const w = (half * 2 * u * k) / total;
-        box(ctx, x + u, y, w - 2 * u, 6.6 * u, 1.4 * u, paint('#f7f8fa'));
-        x += w;
+    if (!phone) {
+      // Desk mat, keyboard and mouse
+      poly(ctx, [[middle - 190 * u, desk + 52 * u], [middle + 236 * u, desk + 52 * u], [middle + 256 * u, desk + 108 * u], [middle - 210 * u, desk + 108 * u]], paint('#39404d'));
+      poly(ctx, [[middle - 142 * u, desk + 62 * u], [middle + 118 * u, desk + 62 * u], [middle + 128 * u, desk + 100 * u], [middle - 152 * u, desk + 100 * u]], paint('#d5d9df'));
+      for (let row = 0; row < 4; row++) {
+        const y = desk + (65 + row * 8.4) * u;
+        const half = 127 + row * 2.4;
+        const keys = row === 3 ? [2, 1, 1, 6, 1, 1, 2] : Array<number>(14).fill(1);
+        const total = keys.reduce((a, b) => a + b);
+        let x = middle - 12 * u - half * u;
+        for (const k of keys) {
+          const w = (half * 2 * u * k) / total;
+          box(ctx, x + u, y, w - 2 * u, 6.6 * u, 1.4 * u, paint('#f7f8fa'));
+          x += w;
+        }
       }
-    }
-    ctx.fillStyle = paint('#eef0f3');
-    ctx.beginPath();
-    ctx.ellipse(middle + 190 * u, desk + 82 * u, 15 * u, 19 * u, 0, 0, Math.PI * 2);
-    ctx.fill();
-    box(ctx, middle + 188.6 * u, desk + 68 * u, 2.8 * u, 8 * u, 1.4 * u, paint('#a4abb5'));
+      ctx.fillStyle = paint('#eef0f3');
+      ctx.beginPath();
+      ctx.ellipse(middle + 190 * u, desk + 82 * u, 15 * u, 19 * u, 0, 0, Math.PI * 2);
+      ctx.fill();
+      box(ctx, middle + 188.6 * u, desk + 68 * u, 2.8 * u, 8 * u, 1.4 * u, paint('#a4abb5'));
 
-    // Monitor
-    grounded(middle, desk + 30 * u, 96 * u);
-    const steel = ctx.createLinearGradient(middle - 20 * u, 0, middle + 20 * u, 0);
-    steel.addColorStop(0, paint('#8d949e'));
-    steel.addColorStop(0.5, paint('#cbd0d7'));
-    steel.addColorStop(1, paint('#858c96'));
-    ctx.fillStyle = steel;
-    ctx.fillRect(middle - 19 * u, monitor.y + monitor.h, 38 * u, desk + 24 * u - monitor.y - monitor.h);
-    box(ctx, middle - 62 * u, desk + 22 * u, 124 * u, 8 * u, 4 * u, paint('#b9bfc8'));
-    box(ctx, monitor.x - 7 * u, monitor.y - 7 * u, monitor.w + 14 * u, monitor.h + 14 * u, 9 * u, paint('#14171c'));
+      // Monitor
+      grounded(middle, desk + 30 * u, 96 * u);
+      const steel = ctx.createLinearGradient(middle - 20 * u, 0, middle + 20 * u, 0);
+      steel.addColorStop(0, paint('#8d949e'));
+      steel.addColorStop(0.5, paint('#cbd0d7'));
+      steel.addColorStop(1, paint('#858c96'));
+      ctx.fillStyle = steel;
+      ctx.fillRect(middle - 19 * u, monitor.y + monitor.h, 38 * u, desk + 24 * u - monitor.y - monitor.h);
+      box(ctx, middle - 62 * u, desk + 22 * u, 124 * u, 8 * u, 4 * u, paint('#b9bfc8'));
+      box(ctx, monitor.x - 7 * u, monitor.y - 7 * u, monitor.w + 14 * u, monitor.h + 14 * u, 9 * u, paint('#14171c'));
+    }
 
     // Laptop
-    if (wide) {
+    if (wide || phone) {
       const base = laptop.y + laptop.h;
       grounded(laptop.x + laptop.w / 2, base + 28 * u, 160 * u, 9 * u);
       box(ctx, laptop.x - 6 * u, laptop.y - 6 * u, laptop.w + 12 * u, laptop.h + 12 * u, 8 * u, paint('#1a1d23'));
@@ -483,7 +489,8 @@ export const createRoom = (out: Ctx, W: number, H: number, px: number, phase: Ph
       }
       drawGlass(t);
       for (const [x, y, w, h] of parts) out.drawImage(still.canvas, x, y, w, h, x, y, w, h);
-      out.drawImage(editor.canvas, monitor.x, monitor.y, monitor.w, monitor.h);
+      const main = phone ? laptop : monitor;
+      out.drawImage(editor.canvas, main.x, main.y, main.w, main.h);
       if (wide) out.drawImage(terminal.canvas, laptop.x, laptop.y, laptop.w, laptop.h);
       for (const p of phones) app(out, p.x, p.y, p.w, p.h, (p.ios ? 9.5 : 5.5) * u, e.accent, p.ios);
       for (let i = 0; i < 5; i++) {
