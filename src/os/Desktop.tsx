@@ -6,6 +6,7 @@ import { useData } from '../hooks/useData';
 import type { PortfolioData } from '../hooks/useData';
 import BootScreen from './BootScreen';
 import Dock from './Dock';
+import HomeScreen from './HomeScreen';
 import MenuBar from './MenuBar';
 import type { Menu } from './MenuBar';
 import LiveWallpaper from './LiveWallpaper';
@@ -161,6 +162,7 @@ const Workspace = ({ data, dark, onToggleTheme, onRestart }: {
           prayer={prayer}
           now={now}
         />
+        {isMobile && <HomeScreen running={running} onOpen={open} onResume={openResume} />}
       </main>
       <div className="os-windows">
         <AnimatePresence>

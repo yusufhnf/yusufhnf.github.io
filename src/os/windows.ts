@@ -1,7 +1,19 @@
 import { createContext, useContext } from 'react';
 import type { PortfolioData } from '../hooks/useData';
 
-export const APPS = [
+interface App {
+  id: string;
+  label: string;
+  /** Used under home screen icons, where long names do not fit. */
+  short?: string;
+  title: string;
+  w: number;
+  h: number;
+}
+
+const defineApps = <const T extends string>(apps: (App & { id: T })[]) => apps;
+
+export const APPS = defineApps([
   { id: 'home', label: 'Home', title: 'About MeetUcup', w: 640, h: 400 },
   { id: 'about', label: 'About', title: 'About Me', w: 720, h: 580 },
   { id: 'experience', label: 'Experience', title: 'Work Experience', w: 880, h: 580 },
@@ -9,12 +21,14 @@ export const APPS = [
   { id: 'tech-stack', label: 'Tech Stack', title: 'Tech Stack', w: 640, h: 480 },
   { id: 'portfolio', label: 'Portfolio', title: 'Finder', w: 980, h: 600 },
   { id: 'medium', label: 'Medium', title: 'Medium Articles', w: 740, h: 580 },
-  { id: 'social', label: 'Social Media', title: 'Social Media', w: 600, h: 500 },
+  { id: 'social', label: 'Social Media', short: 'Social', title: 'Social Media', w: 600, h: 500 },
   { id: 'contact', label: 'Contact', title: 'New Message', w: 700, h: 540 },
-  { id: 'policies', label: 'Privacy Policies', title: 'Privacy Policies', w: 520, h: 340 },
-] as const;
+  { id: 'policies', label: 'Privacy Policies', short: 'Privacy', title: 'Privacy Policies', w: 520, h: 340 },
+]);
 
 export type AppId = (typeof APPS)[number]['id'];
+/** Phones keep these four in the Dock; the rest sit on the home screen. */
+export const PHONE_DOCK: AppId[] = ['home', 'portfolio', 'experience', 'contact'];
 export type WinId = AppId | `project:${number}`;
 
 export interface Rect {

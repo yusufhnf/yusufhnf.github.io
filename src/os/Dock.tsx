@@ -3,8 +3,8 @@ import { motion, useAnimationControls, useMotionValue, useReducedMotion, useSpri
 import type { MotionValue } from 'framer-motion';
 import AppIcon from './AppIcon';
 import type { IconId } from './AppIcon';
-import { useMediaQuery } from './hooks';
-import { APPS } from './windows';
+import { useIsMobile, useMediaQuery } from './hooks';
+import { APPS, PHONE_DOCK } from './windows';
 import type { AppId } from './windows';
 
 const SIZE = 52;
@@ -73,6 +73,7 @@ const Dock = ({ running, onOpen, onResume }: Props) => {
   const mouseX = useMotionValue(Infinity);
   const finePointer = useMediaQuery('(hover: hover) and (min-width: 768px)');
   const reducedMotion = useReducedMotion();
+  const isMobile = useIsMobile();
   const magnify = finePointer && !reducedMotion;
 
   return (
@@ -88,7 +89,7 @@ const Dock = ({ running, onOpen, onResume }: Props) => {
         onMouseMove={(e) => mouseX.set(e.clientX)}
         onMouseLeave={() => mouseX.set(Infinity)}
       >
-        {APPS.map((app) => (
+        {(isMobile ? PHONE_DOCK.map((id) => APPS.find((a) => a.id === id)!) : APPS).map((app) => (
           <DockItem
             key={app.id}
             id={app.id}
@@ -99,8 +100,12 @@ const Dock = ({ running, onOpen, onResume }: Props) => {
             onClick={() => onOpen(app.id)}
           />
         ))}
-        <span className="os-dock-sep" />
-        <DockItem id="resume" label="Résumé" mouseX={mouseX} magnify={magnify} onClick={onResume} />
+        {!isMobile && (
+          <>
+            <span className="os-dock-sep" />
+            <DockItem id="resume" label="Résumé" mouseX={mouseX} magnify={magnify} onClick={onResume} />
+          </>
+        )}
       </div>
     </motion.nav>
   );
