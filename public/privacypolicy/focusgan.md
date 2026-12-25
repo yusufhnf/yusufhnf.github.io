@@ -142,4 +142,4 @@ We may update this Privacy Policy when the app's functionality or legal requirem
 For privacy questions or requests, contact:
 
 **Email:** [meetucupnow@gmail.com](mailto:meetucupnow@gmail.com)  
-**Website:** [https://yusufhnf.github.io](https://yusufhnf.github.io)
+**Website:** [https://meetucup.dev](https://meetucup.dev)
